@@ -183,6 +183,7 @@ The gauge shows `siphoning` / `being siphoned` and, while the key is held, a sta
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.3.1 | 2026-11-30 | Multiplayer: joining players were kicked ~10 s after spawning since the 2026-11-30 game update. The network hook passed only the game's message types 1 and 2 to the game and dropped the new room-code message (3); it now passes everything except other mods' tags. |
 | 0.3.0 | 2026-11-17 | Menu is a tab in the settings hub (F5); F10 only opens it when the hub isn't installed. Laid out in sections (tank, gauge, empty tank, siphon) with a Reset defaults; settings save when the menu closes instead of on every slider move. |
 | 0.2.3 | 2026-11-17 | Every mounted extra-tank part counts (a can on each side = +2), still capped at `MaxExtraTanks` (2). Before, identical names counted once. |
 | 0.2.2 | 2026-11-16 | Fuel dial: own tick scale over the top (every 10%, majors at E/½/F, red at 0–10%) replacing the stock side-only `Lines`; FUEL caption moved off the horizon. 0.2.1 test: clone worked (font NunitoSans-Bold SDF, no layout group). |
