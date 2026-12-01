@@ -15,7 +15,7 @@ namespace FuelManagement
     /// </summary>
     public sealed class Mod : MelonMod
     {
-        public const string Version = "0.3.1";
+        public const string Version = "0.3.2";
         private static readonly string[] Categories = { "FuelManagement" };
         internal static MelonLogger.Instance Log;
 

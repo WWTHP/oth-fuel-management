@@ -5,8 +5,8 @@ using UnityEngine;
 namespace FuelManagement
 {
     /// <summary>
-    /// Knows where the houses (Cabin points of interest = fuel stations) and the question
-    /// marks (every other point of interest) are, and sizes the tank from that layout
+    /// Knows where the fuel stops (houses = Cabin points of interest, and the mechanic =
+    /// Merchant) and the question marks (every other point of interest) are, and sizes the tank from that layout
     /// (see <see cref="RangeCalibration"/>). Points of interest stream in, so the scan
     /// repeats every few seconds and the calibration only ever grows its sample.
     /// </summary>
@@ -50,7 +50,7 @@ namespace FuelManagement
                 // Key by rounded position: the same marker found again doesn't double count, and
                 // markers that stream out of range are remembered.
                 long key = ((long)Mathf.RoundToInt(p.x) << 32) ^ (uint)Mathf.RoundToInt(p.z);
-                if (type == "Cabin" || poi.TryCast<Cabin>() != null) Cabins[key] = p;
+                if (type == "Cabin" || type == "Merchant" || poi.TryCast<Cabin>() != null) Cabins[key] = p;
                 else QuestionMarks[key] = (p.x, p.z);
                 types.TryGetValue(type, out int n);
                 types[type] = n + 1;
@@ -72,12 +72,12 @@ namespace FuelManagement
                 : $"nearest-house distance p50 {RangeCalibration.Percentile(dists, 0.5f):0} m, " +
                   $"p75 {RangeCalibration.Percentile(dists, 0.75f):0} m, " +
                   $"p95 {RangeCalibration.Percentile(dists, 0.95f):0} m, max {RangeCalibration.Percentile(dists, 1f):0} m";
-            Mod.Log.Msg($"POIs [{string.Join(", ", typeList)}]: {Cabins.Count} house(s), " +
+            Mod.Log.Msg($"POIs [{string.Join(", ", typeList)}]: {Cabins.Count} fuel stop(s) (houses + mechanic), " +
                         $"{QuestionMarks.Count} question mark(s); {stats}; " +
                         $"auto range {(CalibratedRangeM.HasValue ? $"{CalibratedRangeM.Value / 1000f:0.0} km" : "n/a")}.");
         }
 
-        /// <summary>Straight-line distance (m) from <paramref name="pos"/> to the nearest house, or +inf.</summary>
+        /// <summary>Straight-line distance (m) from <paramref name="pos"/> to the nearest fuel stop (house or mechanic), or +inf.</summary>
         public static float NearestHouseM(Vector3 pos)
         {
             float best = float.PositiveInfinity;
