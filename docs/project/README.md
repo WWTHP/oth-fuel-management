@@ -2,8 +2,8 @@
 
 Project layer for `WWTHP/oth-fuel-management`. Game layer: [Over the Hill](../games/over-the-hill/README.md).
 
-Every car has a fuel tank. Driving drains it, any **house** (a `Cabin` point of interest) refills
-it, and **side jerry cans** (cosmetic) add range. Design goal: a trip from a house to a question
+Every car has a fuel tank. Driving drains it, any **house** (a `Cabin` point of interest) or the **mechanic** (Gunther, the `Merchant` point of
+interest) refills it, and **side jerry cans** (cosmetic) add range. Design goal: a trip from a house to a question
 mark and back is relaxed; distant question marks need planning. When the tank runs dry the car
 goes into **limp mode**, crawling worse than a car at maximum damage, until it reaches a house.
 In multiplayer, a player can **siphon** fuel from another player's car parked right next to theirs.
@@ -20,7 +20,7 @@ sent only to peers known to run the mod.
 | `Mod.cs` | lifecycle wiring |
 | `Settings.cs` | all settings (range, tanks, refuel, limp) + the saved fuel level |
 | `Car.cs` | finds the local car (`VehicleInput` with input authority), its `Rigidbody`, `CarDamageSystem`, and mounted `VehicleUpgradeObject` parts → extra-tank count |
-| `Houses.cs` | scans `PointOfInterest`s: `Cabin`s are houses, everything else counts as a question mark; calibrates the range |
+| `Houses.cs` | scans `PointOfInterest`s: `Cabin`s (houses) and the `Merchant` (mechanic) are fuel stops, everything else counts as a question mark; calibrates the range |
 | `Fuel.cs` | per-frame loop: burn by distance + climb, refuel near a house, low-fuel warnings, limp on/off, save |
 | `Limp.cs` | limp mode via the game's own `DamageEffects` curves, made harsher by `Core/LimpTargets` |
 | `Siphon.cs` | siphoning: request/answer between receiver and donor, hello/peer tracking |
@@ -69,7 +69,7 @@ adds `TankBonus` (+40%), up to `MaxExtraTanks` (2). Identical copies (one on eac
 reports; the log lists every mounted part on change (`Mounted parts: [...]`).
 
 ### Refuel
-Within `RefuelRadius` (40 m) of a house, moving under 4 m/s, the tank fills in `RefuelSeconds` (6 s).
+Within `RefuelRadius` (40 m) of a house or the mechanic, moving under 4 m/s, the tank fills in `RefuelSeconds` (6 s).
 Refuelling starts only below 97% (99% in 0.1.1), so idling at a full tank near a house doesn't flicker between
 "refuelling" and "full" (0.1.0 logged "Tank full." 861 times in one session).
 
@@ -144,7 +144,7 @@ The gauge shows `siphoning` / `being siphoned` and, while the key is held, a sta
 1. Writing VPP `speedControl` / `engine` settings at runtime takes effect (the game's own debuffs
    do the same, but it's unconfirmed). Log: `Limp mode ON. speed limit ... → ...`. **Not yet
    exercised** (0.1.0 test never ran dry).
-2. Houses = `Cabin`s, question marks = all other POI types. Confirmed in 0.1.0 log:
+2. Fuel stops = `Cabin`s and the `Merchant` (since 0.3.2), question marks = all other POI types. Confirmed in 0.1.0 log:
    `Scenic=2, Generic=21, Cabin=6, Portal=1, ItemRecovery=1, Trail=3, Merchant=1` on the first map;
    nearest-house p50 389 m, p75 494 m, max 1069 m (auto range would be 2.4 km).
 3. The jerry can part's name matches a keyword. Log: `Mounted parts: [...] → N extra tank part(s)`.
@@ -162,7 +162,8 @@ The gauge shows `siphoning` / `being siphoned` and, while the key is held, a sta
 1. Single player, start near a house: gauge shows 100% and `house 0.0 km`, centred above the
    game's gauges. Log has the POI line and `HUD anchors`.
 2. Drive to a nearby question mark and back: expect roughly 40–70% used. Refuels at the house
-   (log: `Refuelling at a house from N%.`, then `Tank full.` once).
+   (log: `Refuelling at a house or the mechanic from N%.`, then `Tank full.` once). Same at the
+   mechanic (Gunther).
 3. Mount side jerry cans: gauge shows `+1 can` and more km.
 4. Menu (F10) → Range scale 0.3, drive until empty: gauge shows LIMP, car crawls.
    Crawl to a house: refuels, limp off, speed back to normal (and still damaged if it was).
@@ -183,6 +184,7 @@ The gauge shows `siphoning` / `being siphoned` and, while the key is held, a sta
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.3.2 | 2026-11-30 | The mechanic (Gunther, the `Merchant` point of interest) fills the tank like a house, and counts as a fuel stop for the nearest-stop distance and the auto range. Before, only houses refuelled and the mechanic counted as a question mark. |
 | 0.3.1 | 2026-11-30 | Multiplayer: joining players were kicked ~10 s after spawning since the 2026-11-30 game update. The network hook passed only the game's message types 1 and 2 to the game and dropped the new room-code message (3); it now passes everything except other mods' tags. |
 | 0.3.0 | 2026-11-17 | Menu is a tab in the settings hub (F5); F10 only opens it when the hub isn't installed. Laid out in sections (tank, gauge, empty tank, siphon) with a Reset defaults; settings save when the menu closes instead of on every slider move. |
 | 0.2.3 | 2026-11-17 | Every mounted extra-tank part counts (a can on each side = +2), still capped at `MaxExtraTanks` (2). Before, identical names counted once. |

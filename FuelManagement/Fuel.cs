@@ -73,7 +73,7 @@ namespace FuelManagement
             bool near = NearestHouseM <= Settings.RefuelRadius.Value && body.linearVelocity.magnitude <= MaxRefuelSpeed;
             if (near && (Refuelling || Tank.Level < RefuelStartBelow))
             {
-                if (!Refuelling) Mod.Log.Msg($"Refuelling at a house from {Tank.Level * 100f:0}%.");
+                if (!Refuelling) Mod.Log.Msg($"Refuelling at a house or the mechanic from {Tank.Level * 100f:0}%.");
                 Refuelling = true;
                 Tank.Refuel(Time.deltaTime / Mathf.Max(0.5f, Settings.RefuelSeconds.Value));
                 if (Tank.Level >= 1f)
